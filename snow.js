@@ -19,7 +19,7 @@ const EDGE = 6;           /* snow stays this far in from the box corners */
 const REST = 16;          /* frames a flake rests on the pile before it melts into it */
 const SEL = '.panel,.stat,.gp,.ncard,.scroll,.champ,.gcard,.cmap,.slist li,a.btn.big';
 
-const COLORS = ['#b85c5c', '#c6a96b', '#78977d', '#8298b5', '#c28b9c'];
+const BULB_COLORS = ['#e8333a', '#ffb52e', '#2fb85a', '#3b82f6', '#e24bb5'];
 const GLOW = ['174,72,78', '194,157,91', '91,133,105', '105,130,166', '177,119,139'];
 
 const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -30,7 +30,8 @@ let on = stored === 'on' ? true : stored === 'off' ? false : !reduce;
 const css =
 '.gl-back,.gl-front{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}' +
 '.gl-back{z-index:-1}.gl-front{z-index:60}' +
-'.gl-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:61;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;opacity:.85}' +
+'html.gl-xmas .site{padding-top:28px}' +
+'.gl-btn{position:fixed;right:70px;bottom:calc(19px + env(safe-area-inset-bottom,0px));z-index:61;width:34px;height:34px;border-radius:50%;border:1px solid var(--glass-line,var(--line));background:var(--glass-strong,var(--panel));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;opacity:.9;transition:transform .25s cubic-bezier(.22,.61,.36,1),opacity .2s}.gl-btn:hover{transform:translateY(-2px)}' +
 '.gl-btn[aria-pressed="false"]{opacity:.5}.gl-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}';
 
 const st = document.createElement('style');
@@ -107,13 +108,92 @@ function resetFlake(f) {
   f.vx = 0;
 }
 
+/* ---------- string of Christmas lights ---------- */
+const SPR = 56;
+let sprites = [], spriteDpr = 0;
+const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const darken = (c, k) => 'rgb(' + c.map(v => Math.round(v * k)).join(',') + ')';
+const lighten = (c, t) => 'rgb(' + c.map(v => Math.round(v + (255 - v) * t)).join(',') + ')';
+
+function bulbPath(x) {
+  x.beginPath();
+  x.moveTo(25.4, 17);
+  x.bezierCurveTo(21.6, 21, 22.2, 31, 28, 34.5);
+  x.bezierCurveTo(33.8, 31, 34.4, 21, 30.6, 17);
+  x.closePath();
+}
+
+/* every colour gets two pictures: a dull unlit bulb and a bright lit one with a glow */
+function makeSprites() {
+  spriteDpr = dpr;
+  const px = Math.round(SPR * dpr);
+
+  sprites = BULB_COLORS.map(hex => {
+    const c = hexRgb(hex);
+    const pair = [];
+
+    for (let k = 0; k < 2; k++) {
+      const cv = document.createElement('canvas');
+      cv.width = px;
+      cv.height = px;
+      const x = cv.getContext('2d');
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (k === 1) {
+        const g = x.createRadialGradient(28, 26, 1, 28, 26, 24);
+        g.addColorStop(0, 'rgba(' + c.join(',') + ',.6)');
+        g.addColorStop(0.45, 'rgba(' + c.join(',') + ',.22)');
+        g.addColorStop(1, 'rgba(' + c.join(',') + ',0)');
+        x.fillStyle = g;
+        x.beginPath();
+        x.arc(28, 26, 24, 0, 6.2832);
+        x.fill();
+      }
+
+      x.fillStyle = '#27332d';
+      x.fillRect(24.8, 12, 6.4, 5.4);
+      x.fillStyle = '#3a4a41';
+      x.fillRect(25.6, 11, 4.8, 1.8);
+
+      bulbPath(x);
+      const bg = x.createRadialGradient(27, 23, 0.5, 28, 26, 10);
+
+      if (k === 1) {
+        bg.addColorStop(0, '#ffffff');
+        bg.addColorStop(0.3, lighten(c, 0.55));
+        bg.addColorStop(0.75, hex);
+        bg.addColorStop(1, darken(c, 0.8));
+      } else {
+        bg.addColorStop(0, lighten(c, 0.12));
+        bg.addColorStop(0.6, darken(c, 0.42));
+        bg.addColorStop(1, darken(c, 0.28));
+      }
+
+      x.fillStyle = bg;
+      x.fill();
+      x.strokeStyle = 'rgba(0,0,0,.35)';
+      x.lineWidth = 0.7;
+      x.stroke();
+
+      x.fillStyle = 'rgba(255,255,255,' + (k ? 0.85 : 0.35) + ')';
+      x.beginPath();
+      x.arc(25.8, 22, 1.5, 0, 6.2832);
+      x.fill();
+
+      pair.push(cv);
+    }
+
+    return pair;
+  });
+}
+
 function buildLights() {
   bulbs = [];
   arcs = [];
 
-  const span = Math.max(110, Math.min(170, W / 6));
+  const span = Math.max(120, Math.min(180, W / 6));
   const n = Math.ceil(W / span);
-  const sag = Math.min(9, span * 0.06);
+  const sag = Math.min(12, span * 0.075);
   let k = 0;
 
   for (let a = 0; a < n; a++) {
@@ -121,16 +201,16 @@ function buildLights() {
     const x1 = Math.min(W, (a + 1) * span);
     arcs.push([x0, x1, sag]);
 
-    const m = Math.max(2, Math.round((x1 - x0) / 36));
+    const m = Math.max(2, Math.round((x1 - x0) / 40));
 
     for (let j = 0; j < m; j++) {
       const t = (j + 0.5) / m;
       bulbs.push({
         x: x0 + t * (x1 - x0),
-        y: 2 + 4 * sag * t * (1 - t) + 1,
-        c: COLORS[k++ % COLORS.length],
+        y: 3 + 4 * sag * t * (1 - t),
+        k: k++ % BULB_COLORS.length,
         ph: Math.random() * 6.28,
-        sp: 0.0012 + Math.random() * 0.001
+        sp2: 0.0016 + Math.random() * 0.002
       });
     }
   }
@@ -151,6 +231,7 @@ function resize() {
   while (flakes.length < targetN) flakes.push(newFlake(true));
   flakes.length = Math.min(flakes.length, targetN);
 
+  if (!sprites.length || spriteDpr !== dpr) makeSprites();
   buildLights();
   dirty = true;
 }
@@ -397,37 +478,59 @@ function drawCap(ctx, s) {
   ctx.stroke();
 }
 
+const sm = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+
+/* how bright bulb i is right now. The show changes every 9 seconds. */
+function bulbLevel(b, i, n, now) {
+  const mode = Math.floor(now / 9000) % 4;
+
+  if (mode === 0) {          /* every other bulb swaps */
+    const x = now / 650, fr = x - Math.floor(x), r = sm(fr / 0.2);
+    return (Math.floor(x) + i) % 2 === 0 ? r : 1 - r;
+  }
+
+  if (mode === 1) {          /* all together, slow blink */
+    const x = (now / 1500) % 1;
+    return x < 0.5 ? sm(x / 0.1) : 1 - sm((x - 0.5) / 0.1);
+  }
+
+  if (mode === 2) {          /* a bright group runs along the string */
+    const len = n + 8;
+    let d = (now / 120) % len - i;
+    if (d < 0) d += len;
+    return d < 5 ? 1 - d * 0.14 : 0;
+  }
+
+  return Math.max(0, Math.min(1, (Math.sin(now * b.sp2 + b.ph) + 0.15) * 3));   /* random twinkle */
+}
+
 function drawGarland(now) {
-  fctx.lineWidth = 1.4;
-  fctx.strokeStyle = 'rgba(25,70,45,.85)';
+  fctx.lineWidth = 2;
+  fctx.lineCap = 'round';
+  fctx.strokeStyle = '#1f4a35';
 
   arcs.forEach(a => {
     fctx.beginPath();
-    fctx.moveTo(a[0], 2);
-    fctx.quadraticCurveTo((a[0] + a[1]) / 2, 2 + 2 * a[2], a[1], 2);
+    fctx.moveTo(a[0], 3);
+    fctx.quadraticCurveTo((a[0] + a[1]) / 2, 3 + 2 * a[2], a[1], 3);
     fctx.stroke();
   });
 
-  bulbs.forEach(b => {
-    const tw = 0.6 + 0.4 * Math.sin(now * b.sp + b.ph);
+  const n = bulbs.length;
 
-    fctx.globalAlpha = 0.16 * tw;
-    fctx.fillStyle = b.c;
-    fctx.beginPath();
-    fctx.arc(b.x, b.y + 4, 9, 0, 6.2832);
-    fctx.fill();
+  for (let i = 0; i < n; i++) {
+    const b = bulbs[i], sp = sprites[b.k];
+    if (!sp) continue;
 
-    fctx.globalAlpha = 0.55 + 0.45 * tw;
-    fctx.beginPath();
-    fctx.arc(b.x, b.y + 4, 3.2, 0, 6.2832);
-    fctx.fill();
+    const L = bulbLevel(b, i, n, now);
+    fctx.globalAlpha = 1;
+    fctx.drawImage(sp[0], b.x - 28, b.y - 12, SPR, SPR);
 
-    fctx.globalAlpha = 0.5 * tw;
-    fctx.fillStyle = '#fff';
-    fctx.beginPath();
-    fctx.arc(b.x - 0.9, b.y + 3, 0.9, 0, 6.2832);
-    fctx.fill();
-  });
+    if (L > 0.02) {
+      fctx.globalAlpha = L;
+      fctx.drawImage(sp[1], b.x - 28, b.y - 12, SPR, SPR);
+    }
+  }
 
   fctx.globalAlpha = 1;
 }
@@ -470,7 +573,7 @@ function frame(now) {
     collect();
     dirty = false;
     lastCollect = now;
-    dark = !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    dark = document.documentElement.getAttribute('data-theme') !== 'light';
   }
 
   fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -517,6 +620,7 @@ function start() {
   if (raf) return;
   back.style.display = '';
   front.style.display = '';
+  document.documentElement.classList.add('gl-xmas');
   last = performance.now();
   raf = requestAnimationFrame(frame);
 }
@@ -524,6 +628,7 @@ function start() {
 function stop() {
   cancelAnimationFrame(raf);
   raf = 0;
+  document.documentElement.classList.remove('gl-xmas');
 
   fctx.setTransform(1, 0, 0, 1, 0, 0);
   fctx.clearRect(0, 0, front.width, front.height);

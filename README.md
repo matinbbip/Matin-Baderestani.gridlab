@@ -21,7 +21,7 @@ Data comes straight from the browser. From 2023 it uses https://api.openf1.org (
 
 1. Create a free account at https://github.com.
 2. Click New repository. Name it, for example, gridlab. Choose Public (GitHub Pages is free for public repositories). Click Create repository.
-3. Click "uploading an existing file". Select ALL files from this folder: index.html, overview.html, championship.html, archive.html, classic.html, calendar.html, sessions.html, timing.html, sectors.html, strategy.html, onboard.html, style.css, app.js, pages.js and README.md. The file names must stay exactly the same, and index.html must stay named index.html.
+3. Click "uploading an existing file". Select ALL files from this folder: index.html, overview.html, championship.html, archive.html, classic.html, calendar.html, sessions.html, timing.html, sectors.html, strategy.html, onboard.html, style.css, app.js, snow.js, pages.js and README.md. The file names must stay exactly the same, and index.html must stay named index.html.
 4. Click Commit changes.
 5. Open Settings, then Pages. Under Build and deployment choose Deploy from a branch, pick the main branch and the / (root) folder, then Save.
 6. Wait one or two minutes. Your site is at https://YOUR-USERNAME.github.io/gridlab/
@@ -38,7 +38,15 @@ Put ALL the files in one folder, then double-click index.html. Chrome opens it s
 
 The bar under the menu lists every race of the selected season. Raced weekends are clickable, upcoming ones are greyed out and become clickable on their own once they happen. The bar scrolls sideways (finger, trackpad or mouse wheel), and the Season and Grand Prix menus next to it do the same job.
 
-The footer counter uses the free counterapi.dev service. Every page load counts as one view, and it shows views today, this month and all time. Search engine bots can add to the count.
+The footer counter uses the free Abacus service (abacus.jasoncameron.dev). Every page load counts as one view, and it shows views today, this month and all time. Search engine bots can add to the count.
+
+## Design v4
+
+Swiss grid and typography for the whole site, Apple-style glass surfaces over a fixed background that stays still while you scroll, and a brutalist welcome screen. There are two complete themes, light and dark. The round button in the bottom-right corner switches them and the choice is saved in the browser (localStorage key gridlab-theme). On a first visit the theme follows the device setting. All colours live in the variables at the top of style.css, one block for light and one for dark. This redesign changed looks only: page content, data and logic are untouched.
+
+## Christmas mode
+
+snow.js adds soft coloured glows behind the page, a string of lights along the top edge and gentle snow that settles on the top edge of boxes (cards, tables, calendar rows). It is loaded by app.js. A snowflake button in the bottom-right corner turns it off and on and remembers the choice. To show it only from 1 December to 6 January, set ONLY_IN_SEASON to true at the top of snow.js. To remove it completely, delete snow.js (nothing else breaks).
 
 ## When OpenF1 shows no data
 

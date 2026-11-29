@@ -446,6 +446,27 @@ G.views = async function () {
     f.querySelector('#vml').innerHTML = rows.map(r => '<div><span>' + r[0] + '</span><b class="num">' + fmt(r[1] == null ? 0 : r[1]) + '</b></div>').join('');
   });
 };
+/* ---------- light / dark theme button (bottom-right). The choice is saved in localStorage. ---------- */
+G.themeButton = function () {
+  const root = document.documentElement;
+  if (!root.getAttribute('data-theme')) root.setAttribute('data-theme', window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'theme-btn'; btn.title = 'Light or dark theme'; btn.setAttribute('aria-label', 'Switch between light and dark theme');
+  btn.innerHTML = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>' +
+    '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>';
+  let meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
+  const paint = () => { const dark = root.getAttribute('data-theme') === 'dark'; btn.setAttribute('aria-pressed', dark ? 'true' : 'false'); meta.setAttribute('content', dark ? '#080A0E' : '#EDF0F4'); };
+  let t = 0;
+  btn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.classList.add('theme-anim'); root.setAttribute('data-theme', next);
+    try { localStorage.setItem('gridlab-theme', next); } catch (e) { /* ignore */ }
+    paint(); clearTimeout(t); t = setTimeout(() => root.classList.remove('theme-anim'), 650);
+  });
+  document.body.appendChild(btn); paint();
+};
+G.themeButton();
 /* ---------- footer: link to the author's GitHub profile ---------- */
 G.footerLinks = function () {
   const f = document.querySelector('footer'); if (!f) return;
