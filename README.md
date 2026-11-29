@@ -17,22 +17,6 @@ Pages
 
 Data comes straight from the browser. From 2023 it uses https://api.openf1.org (free historical data with telemetry). For 2020 to 2022 it uses the Jolpica archive at https://api.jolpi.ca, which has results, qualifying, lap times and pit stops but no telemetry or mini-sectors. Jolpica limits free requests per hour, so loading many old races quickly can pause for a while. Requests are spaced out and cached in IndexedDB, so the first load of a race is slower than the next ones. OpenF1 can restrict access while a live session is running.
 
-## Put it online with the GitHub free plan (GitHub Pages)
-
-1. Create a free account at https://github.com.
-2. Click New repository. Name it, for example, gridlab. Choose Public (GitHub Pages is free for public repositories). Click Create repository.
-3. Click "uploading an existing file". Select ALL files from this folder: index.html, overview.html, championship.html, archive.html, classic.html, calendar.html, sessions.html, timing.html, sectors.html, strategy.html, onboard.html, style.css, app.js, snow.js, pages.js and README.md. The file names must stay exactly the same, and index.html must stay named index.html.
-4. Click Commit changes.
-5. Open Settings, then Pages. Under Build and deployment choose Deploy from a branch, pick the main branch and the / (root) folder, then Save.
-6. Wait one or two minutes. Your site is at https://YOUR-USERNAME.github.io/gridlab/
-
-Updating: open the repository, click Add file, then Upload files, and upload the changed files again. The site refreshes in a minute.
-
-Tips for a phone: GitHub's mobile website is easier to use with "Desktop site" turned on in the browser menu.
-
-## Test before uploading (on your own computer)
-
-Put ALL the files in one folder, then double-click index.html. Chrome opens it straight from the folder and the site works the same as online. Do not open a single file on its own.
 
 ## Header race bar and view counter
 
