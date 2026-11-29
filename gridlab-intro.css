@@ -1,0 +1,22 @@
+html.gli-lock,html.gli-lock body{overflow:hidden!important;background:#000!important}
+#gridlab-intro{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#000;color:#f4f5f7;font-family:Inter,Arial,sans-serif;isolation:isolate;opacity:1;visibility:visible;transition:opacity .82s cubic-bezier(.22,.72,.22,1),visibility .82s ease}
+#gridlab-intro *{box-sizing:border-box}
+#gridlab-intro .gli-scene{position:absolute;inset:0;overflow:hidden;background:#000}
+#gridlab-intro .gli-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;background:#000}
+#gridlab-intro .gli-blackout{position:absolute;z-index:3;inset:0;background:#000;opacity:0;pointer-events:none;animation:gli-blackout 6s linear forwards}
+@keyframes gli-blackout{0%,38%{opacity:0}47%,100%{opacity:1}}
+#gridlab-intro .gli-brand{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:19px;opacity:0;filter:blur(14px);animation:gli-brand-in .95s cubic-bezier(.18,.78,.2,1) 2.85s forwards,gli-brand-out .48s ease-in 4.95s forwards}
+#gridlab-intro .gli-mark{width:clamp(52px,7vw,78px);height:clamp(52px,7vw,78px);display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.015));box-shadow:0 0 55px rgba(190,20,42,.12),inset 0 1px 0 #ffffff20}
+#gridlab-intro .gli-mark svg{width:72%;height:72%;fill:#f4f6f9;filter:drop-shadow(0 0 12px #e3213566)}
+#gridlab-intro .gli-wordmark{min-width:0}
+#gridlab-intro .gli-name{font:900 clamp(37px,6vw,72px)/.92 Archivo,Inter,sans-serif;letter-spacing:-.078em;color:#f5f7fa}
+#gridlab-intro .gli-name span{color:#e32135}
+#gridlab-intro .gli-sub{margin-top:12px;color:#77808c;font:600 8px/1.2 'IBM Plex Mono',monospace;letter-spacing:.24em;white-space:nowrap}
+@keyframes gli-brand-in{0%{opacity:0;filter:blur(14px);transform:translate(-50%,-44%) scale(.94)}100%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}}
+@keyframes gli-brand-out{to{opacity:0;filter:blur(8px);transform:translate(-50%,-54%) scale(1.025)}}
+#gridlab-intro .gli-skip{position:absolute;z-index:8;right:clamp(20px,4vw,54px);top:clamp(20px,4vh,38px);border:1px solid #ffffff25;border-radius:999px;padding:10px 14px;background:rgba(255,255,255,.035);color:#aeb5bf;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.14em;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+#gridlab-intro .gli-skip:hover{background:#ffffff12;border-color:#ffffff65;color:#fff}
+#gridlab-intro .gli-skip span{color:#e32135;margin-left:7px}
+#gridlab-intro.gli-exit{opacity:0;visibility:hidden;pointer-events:none}
+@media(max-width:640px){#gridlab-intro .gli-brand{gap:13px}#gridlab-intro .gli-mark{border-radius:15px}#gridlab-intro .gli-name{font-size:clamp(34px,10vw,54px)}#gridlab-intro .gli-sub{font-size:7px;letter-spacing:.16em}}
+@media(prefers-reduced-motion:reduce){#gridlab-intro{display:none!important}}

@@ -61,6 +61,27 @@ pages.overview = async function () {
      ['strategy.html', 'Strategy', 'Tyre stints, pit stops and pace per compound.'],
      ['onboard.html', 'Onboard', 'Replay any lap from the start to the best overtakes, with live telemetry.']].map(c =>
       '<a class="stat" style="text-decoration:none" href="' + c[0] + '?s=' + race.key + '"><b>' + c[1] + '</b><div class="s">' + c[2] + '</div></a>').join('') + '</div></section>';
+
+  // Celebrate the classified P1 finisher using the actual session result data.
+  const winnerResult = res.find(r => r.pos === 1 && !r.status);
+  const winner = winnerResult && D(winnerResult.num);
+  if (winner) {
+    const teamColor = winner.color || '#8d9ba9';
+    const hero = document.createElement('section');
+    hero.className = 'race-winner';
+    hero.innerHTML = '<canvas class="winner-fx" id="winnerFx" aria-hidden="true"></canvas>' +
+      '<div class="winner-kicker"><span class="winner-flag">✦</span> RACE WINNER <span class="winner-round">' + esc(String(race.year || '')) + '</span></div>' +
+      '<div class="winner-main"><div class="winner-position">P1</div><div class="winner-copy"><p class="winner-eyebrow">CHECKERED FLAG</p><h2>' + esc(winner.name) + '</h2><p>' + esc(winner.team_name || 'Formula 1') + '</p></div><div class="winner-points" style="--winner-team:' + esc(teamColor) + '"><span></span><b>1</b><small>FINISH</small></div></div>' +
+      '<button type="button" class="winner-replay" id="winnerReplay">Replay celebration ↗</button>';
+    app.insertBefore(hero, app.firstChild);
+    let winnerFx = null;
+    const celebrateWinner = () => {
+      if (winnerFx) winnerFx.stop();
+      winnerFx = fireworks($('#winnerFx'), 5200);
+    };
+    celebrateWinner();
+    $('#winnerReplay').onclick = celebrateWinner;
+  }
 };
 
 /* =========================================================
@@ -689,14 +710,35 @@ pages.onboard = async function () {
 pages.home = async function () {
   await G.boot('home', { light: true });
   document.title = 'Matin Baderestani Gridlab · Formula 1 race analysis';
-  const cols = $$('.gcard .col'), yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
-  const set = n => cols.forEach((c, i) => c.classList.toggle('on', i < n));
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { set(5); return; }
-  (function cycle() {
-    set(0); let n = 0;
-    const step = () => { n++; set(n); if (n < 5) setTimeout(step, 650); else setTimeout(() => { set(0); setTimeout(cycle, 3400); }, 1500); };
-    setTimeout(step, 900);
-  })();
+  const lights = $$('#startLights .light'), yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
+  const status = $('#startStatus'), message = $('#startMessage');
+  const setLights = n => lights.forEach((light, i) => light.classList.toggle('on', i < n));
+  if (!lights.length) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setLights(0); if (status) status.textContent = 'LIGHTS OUT'; if (message) message.textContent = 'AND AWAY WE GO'; return;
+  }
+  // Repeat the five-light F1 start sequence every 10 seconds while the home page is open.
+  const runStartSequence = () => {
+    setLights(0);
+    if (status) status.textContent = 'WAITING FOR START';
+    if (message) { message.textContent = 'WAIT FOR THE LIGHTS'; message.classList.remove('go'); }
+    const card = $('#startLights'); if (card) card.classList.remove('launch');
+    let count = 0;
+    const lightStep = () => {
+      count += 1; setLights(count);
+      if (status) status.textContent = count === 5 ? 'ALL LIGHTS ON' : 'START SEQUENCE';
+      if (count < 5) window.setTimeout(lightStep, 560);
+      else window.setTimeout(() => {
+        setLights(0);
+        if (status) status.textContent = 'LIGHTS OUT';
+        if (message) { message.textContent = 'AND AWAY WE GO'; message.classList.add('go'); }
+        if (card) card.classList.add('launch');
+      }, 850);
+    };
+    window.setTimeout(lightStep, 650);
+  };
+  runStartSequence();
+  window.setInterval(runStartSequence, 10000);
 };
 
 /* =========================================================

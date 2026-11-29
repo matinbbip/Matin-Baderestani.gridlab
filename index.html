@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="home">
+<script src="gridlab-intro.js"></script>
 <header class="site" id="hdr"></header>
 <main class="page" id="app">
 
@@ -23,8 +24,12 @@
       <p class="lede">Every Grand Prix since 2020, taken apart lap by lap. Timing, mini-sectors, tyre strategy and onboard replays, free and in your browser.</p>
       <a class="btn big" href="overview.html">Let’s go explore</a>
     </div>
-    <div class="gcard" aria-hidden="true">
-      <div class="col"><i></i><i></i></div><div class="col"><i></i><i></i></div><div class="col"><i></i><i></i></div><div class="col"><i></i><i></i></div><div class="col"><i></i><i></i></div>
+    <div class="start-display" aria-label="Formula One starting lights sequence">
+      <div class="start-caption"><span class="live-dot"></span><span id="startStatus">RACE CONTROL</span><span class="start-count">F1 / START</span></div>
+      <div class="gcard" id="startLights" aria-hidden="true">
+        <div class="light"><i></i></div><div class="light"><i></i></div><div class="light"><i></i></div><div class="light"><i></i></div><div class="light"><i></i></div>
+      </div>
+      <p class="start-message" id="startMessage">WAIT FOR THE LIGHTS</p>
     </div>
   </section>
 

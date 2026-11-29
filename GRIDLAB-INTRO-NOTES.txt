@@ -1,0 +1,8 @@
+GRIDLAB V4.0.1 — DARK 2D SPEED INTRO
+
+- Replaced the Three.js / 3D car scene with a fully procedural 2D canvas animation.
+- Several low-visibility racing-car silhouettes cross the dark screen at extreme speed.
+- Each pass accelerates into a brief slow-motion centre beat with long red/white light trails.
+- The existing black transition, GridLab logo reveal, skip control and fade into the website are retained.
+- No video, external 3D model, or animation asset is used.
+- The intro runs for approximately 6 seconds and respects reduced-motion preferences.
