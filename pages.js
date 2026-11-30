@@ -717,28 +717,22 @@ pages.home = async function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
     setLights(0); if (status) status.textContent = 'LIGHTS OUT'; if (message) message.textContent = 'AND AWAY WE GO'; return;
   }
-  // Repeat the five-light F1 start sequence every 10 seconds while the home page is open.
-  const runStartSequence = () => {
-    setLights(0);
-    if (status) status.textContent = 'WAITING FOR START';
-    if (message) { message.textContent = 'WAIT FOR THE LIGHTS'; message.classList.remove('go'); }
-    const card = $('#startLights'); if (card) card.classList.remove('launch');
-    let count = 0;
-    const lightStep = () => {
-      count += 1; setLights(count);
-      if (status) status.textContent = count === 5 ? 'ALL LIGHTS ON' : 'START SEQUENCE';
-      if (count < 5) window.setTimeout(lightStep, 560);
-      else window.setTimeout(() => {
-        setLights(0);
-        if (status) status.textContent = 'LIGHTS OUT';
-        if (message) { message.textContent = 'AND AWAY WE GO'; message.classList.add('go'); }
-        if (card) card.classList.add('launch');
-      }, 850);
-    };
-    window.setTimeout(lightStep, 650);
+  // One clean start sequence per page visit: five red lights, then lights out.
+  setLights(0);
+  if (message) message.textContent = 'WAIT FOR THE LIGHTS';
+  let count = 0;
+  const lightStep = () => {
+    count += 1; setLights(count);
+    if (status) status.textContent = count === 5 ? 'ALL LIGHTS ON' : 'START SEQUENCE';
+    if (count < 5) window.setTimeout(lightStep, 560);
+    else window.setTimeout(() => {
+      setLights(0);
+      if (status) status.textContent = 'LIGHTS OUT';
+      if (message) { message.textContent = 'AND AWAY WE GO'; message.classList.add('go'); }
+      const card = $('#startLights'); if (card) card.classList.add('launch');
+    }, 850);
   };
-  runStartSequence();
-  window.setInterval(runStartSequence, 10000);
+  window.setTimeout(lightStep, 650);
 };
 
 /* =========================================================
